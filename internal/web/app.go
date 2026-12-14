@@ -147,8 +147,17 @@ type todoItem struct {
 	Title      string
 	Completed  bool
 	ToggleAria string
-	Overdue    string // localized "overdue · dd-mm-yy"; empty when not overdue
-	Done       string // localized "done today"/"done dd-mm-yy"; completed only
+	Overdue    string     // localized "overdue · dd-mm-yy"; empty when not overdue
+	Done       string     // localized "done today"/"done dd-mm-yy"; completed only
+	Links      []todoLink // external links found in title/notes; empty = none
+}
+
+// todoLink is one external link found in a todo's title or notes, rendered
+// as an icon that opens the URL in a new tab. The URL doubles as the hover
+// tooltip.
+type todoLink struct {
+	URL  string
+	Aria string // localized "open <url> in a new tab"
 }
 
 // itemListView is a flat list of todo rows plus what their forms need.

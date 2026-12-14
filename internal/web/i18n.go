@@ -84,6 +84,7 @@ var messages = map[string]catalog{
 		"delete_cancel":   "Cancel",
 
 		"toggle_aria": "Toggle {{.Title}}",
+		"link_aria":   "Open {{.URL}} in a new tab",
 
 		"todo_overdue": "overdue · {{.Date}}",
 		"done_today":   "done today",
@@ -172,6 +173,7 @@ var messages = map[string]catalog{
 		"delete_cancel":   "Cancelar",
 
 		"toggle_aria": "Cambiar {{.Title}}",
+		"link_aria":   "Abrir {{.URL}} en una pestaña nueva",
 
 		"todo_overdue": "atrasada · {{.Date}}",
 		"done_today":   "hecha hoy",

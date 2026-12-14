@@ -129,6 +129,12 @@ li.todo {
 li.todo .title { flex: 1; color: inherit; overflow-wrap: anywhere; }
 li.todo.done .title { color: var(--muted); text-decoration: line-through; }
 
+/* External links found in the title/notes: one icon per link, opening in a
+   new tab, with the URL as tooltip. */
+li.todo .links { display: inline-flex; gap: .25rem; flex: none; font-size: .875rem; }
+a.link { line-height: 1; }
+a.link:hover { opacity: .7; }
+
 /* The toggle button styled as a checkbox: an empty square that fills with a
    checkmark once the todo is completed. */
 button.checkbox {

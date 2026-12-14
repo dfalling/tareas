@@ -243,6 +243,7 @@ func (a *App) items(list []todos.Todo, today time.Time) []todoItem {
 			Title:      t.Title,
 			Completed:  t.Completed,
 			ToggleAria: a.tf("toggle_aria", map[string]string{"Title": t.Title}),
+			Links:      a.linkItems(t),
 		}
 		if todos.IsOverdue(t, today) {
 			item.Overdue = a.tf("todo_overdue", map[string]string{"Date": a.dateOf(t.DueDate)})
@@ -253,6 +254,24 @@ func (a *App) items(list []todos.Todo, today time.Time) []todoItem {
 		out = append(out, item)
 	}
 	return out
+}
+
+// linkItems extracts the links a todo's title and notes mention, prebuilding
+// each row icon's localized accessible name. Cap and ordering live in
+// todos.ExtractLinks.
+func (a *App) linkItems(t todos.Todo) []todoLink {
+	found := todos.ExtractLinks(t.Title, t.Notes)
+	if len(found) == 0 {
+		return nil
+	}
+	links := make([]todoLink, len(found))
+	for i, url := range found {
+		links[i] = todoLink{
+			URL:  url,
+			Aria: a.tf("link_aria", map[string]string{"URL": url}),
+		}
+	}
+	return links
 }
 
 // dateOf renders a plain calendar date (stored as UTC midnight) in the
