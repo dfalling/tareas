@@ -41,6 +41,7 @@
             <button type="submit" class="checkbox" aria-label="{{.ToggleAria}}"></button>
         </form>
         <a class="title" href="/todos/{{.ID}}/edit?view={{$list.View}}">{{.Title}}</a>
+        {{with .Links}}<span class="links">{{range .}}<a class="link" href="{{.URL}}" target="_blank" rel="noopener noreferrer" title="{{.URL}}" aria-label="{{.Aria}}">🔗</a>{{end}}</span>{{end}}
         {{with .Overdue}}<span class="overdue">{{.}}</span>{{end}}
         {{with .Done}}<span class="done">{{.}}</span>{{end}}
     </li>
