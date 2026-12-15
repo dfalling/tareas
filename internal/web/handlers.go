@@ -196,6 +196,7 @@ func (a *App) renderList(w http.ResponseWriter, r *http.Request, view todos.View
 // heading, and the active section with prebuilt display labels.
 func (a *App) buildListPage(view todos.View, tabs todos.Tabs, today time.Time, csrf string) *listPage {
 	page := &listPage{View: view, Tabs: a.tabsNav(view)}
+	page.Create.DueDate = createDueDefault(view, today)
 
 	switch view {
 	case todos.ViewUpcoming:
@@ -217,6 +218,21 @@ func (a *App) buildListPage(view todos.View, tabs todos.Tabs, today time.Time, c
 		page.Active = itemListView{Items: a.items(tabs.Today, today), View: view, CSRF: csrf}
 	}
 	return page
+}
+
+// createDueDefault is the inline create form's initial due date, per tab:
+// today on the Today tab, tomorrow on the Upcoming tab, and empty on the
+// undated tabs. ISO yyyy-mm-dd, the value <input type="date"> expects. A
+// validation redisplay replaces it with what the user submitted.
+func createDueDefault(view todos.View, today time.Time) string {
+	switch view {
+	case todos.ViewUpcoming:
+		return today.AddDate(0, 0, 1).Format("2006-01-02")
+	case todos.ViewToday:
+		return today.Format("2006-01-02")
+	default:
+		return ""
+	}
 }
 
 // tabsNav builds the four tab links with the active one marked.

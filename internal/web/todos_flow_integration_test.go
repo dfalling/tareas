@@ -130,6 +130,15 @@ func TestTodoWebFlow(t *testing.T) {
 		t.Fatal("tomorrow's todo not grouped under Tomorrow on the upcoming tab")
 	}
 
+	// The inline form's date field starts at today on the Today tab and
+	// tomorrow on the Upcoming tab.
+	if !strings.Contains(todayBody, `name="due_date" value="`+today+`"`) {
+		t.Fatal("today tab create form without today's date default")
+	}
+	if !strings.Contains(upcoming, `name="due_date" value="`+tomorrow+`"`) {
+		t.Fatal("upcoming tab create form without tomorrow's date default")
+	}
+
 	// Toggle from the today tab: the redirect carries the tab through, and
 	// the completed tab shows the done marker.
 	res = postForm(t, user, ts.URL+"/todos/2/toggle?view=today", url.Values{
