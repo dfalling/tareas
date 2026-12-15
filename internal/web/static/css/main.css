@@ -113,6 +113,8 @@ input, textarea {
 
 form.stack { display: grid; gap: .5rem; max-width: 30rem; }
 form.stack label { font-size: .875rem; color: var(--muted); }
+/* Right-align an action (e.g. the login submit) within a stack form. */
+form.stack .end { justify-self: end; }
 
 .row { display: flex; gap: .5rem; align-items: center; }
 
