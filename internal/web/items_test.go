@@ -43,3 +43,25 @@ func TestItemsLinkRow(t *testing.T) {
 		t.Errorf("todo without links = %v, want none", got[2].Links)
 	}
 }
+
+func TestCreateDueDefault(t *testing.T) {
+	t.Parallel()
+
+	a := &App{locale: "en", loc: time.UTC}
+	today := time.Date(2026, 12, 14, 0, 0, 0, 0, time.UTC)
+
+	for _, tc := range []struct {
+		view todos.View
+		want string
+	}{
+		{todos.ViewToday, "2026-12-14"},
+		{todos.ViewUpcoming, "2026-12-15"},
+		{todos.ViewUnscheduled, ""},
+		{todos.ViewCompleted, ""},
+	} {
+		page := a.buildListPage(tc.view, todos.Tabs{}, today, "csrf")
+		if page.Create.DueDate != tc.want {
+			t.Errorf("%s tab default due date = %q, want %q", tc.view, page.Create.DueDate, tc.want)
+		}
+	}
+}

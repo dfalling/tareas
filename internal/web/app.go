@@ -174,7 +174,8 @@ type dayGroupView struct {
 }
 
 // createForm holds the inline create form's redisplay values after a
-// validation error, so nothing the user typed is lost.
+// validation error, so nothing the user typed is lost. On a fresh page,
+// DueDate is instead the tab's default (createDueDefault).
 type createForm struct {
 	Title   string
 	Notes   string
