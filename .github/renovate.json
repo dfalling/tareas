@@ -3,8 +3,8 @@
   "extends": [
     "config:recommended",
     ":automergeMinor",
-    "helpers:pinGitHubActionDigests"
+    "helpers:pinGitHubActionDigests",
+    "schedule:daily"
   ],
-  "minimumReleaseAge": "3 days",
-  "schedule": ["weekly"]
+  "minimumReleaseAge": "3 days"
 }
