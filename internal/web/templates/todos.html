@@ -1,8 +1,4 @@
 {{define "content"}}
-<nav class="tabs">
-    {{range .List.Tabs}}<a href="{{.URL}}"{{if .Active}} aria-current="page"{{end}}>{{.Label}}</a>{{end}}
-</nav>
-
 <form method="post" action="/todos?view={{.List.View}}" class="create">
     <input type="hidden" name="csrf_token" value="{{.CSRF}}">
     <input type="text" name="title" value="{{.List.Create.Title}}" required maxlength="500"

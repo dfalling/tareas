@@ -9,8 +9,13 @@
 </head>
 <body>
     <nav>
-        <a href="/" class="brand"><strong>Tareas</strong></a>
+        <a href="/todos" class="brand"><strong>Tareas</strong></a>
         {{if .Authenticated}}
+        {{with .Nav}}<span class="crumb" aria-hidden="true">›</span>
+        <div class="links">
+            {{range .}}<a href="{{.URL}}"{{if .Active}} aria-current="page"{{end}}>{{.Label}}</a>{{end}}
+        </div>
+        {{end}}
         <details class="menu">
             <summary aria-label="{{.T "nav_menu"}}" title="{{.T "nav_menu"}}">☰</summary>
             <div class="menu-items">

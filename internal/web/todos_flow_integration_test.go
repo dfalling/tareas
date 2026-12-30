@@ -78,17 +78,41 @@ func TestTodoWebFlow(t *testing.T) {
 		return readBody(t, mustGet(t, user, ts.URL+target))
 	}
 
+	// The app header carries the navigation: the four tabs on the list
+	// pages (Today linking to plain /todos, like the brand) and a single
+	// section breadcrumb on the settings pages.
+	todayPage := body("/todos")
+	for _, label := range []string{"Today", "Upcoming", "Unscheduled", "Completed"} {
+		if !strings.Contains(todayPage, ">"+label+"</a>") {
+			t.Errorf("header missing %q tab:\n%s", label, todayPage)
+		}
+	}
+	if !strings.Contains(todayPage, `href="/todos" aria-current="page">Today`) {
+		t.Error("Today tab not linked to plain /todos as the current page")
+	}
+	if upcoming := body("/todos?view=upcoming"); !strings.Contains(upcoming, `aria-current="page">Upcoming`) {
+		t.Error("Upcoming tab not marked current on the upcoming view")
+	}
+	if settings := body("/settings"); !strings.Contains(settings, `href="/settings" aria-current="page">Settings`) {
+		t.Error("settings page header missing its section breadcrumb")
+	}
+	if tokens := body("/settings/tokens"); !strings.Contains(tokens, `href="/settings/tokens" aria-current="page">API tokens`) {
+		t.Error("tokens page header missing its section breadcrumb")
+	}
+
 	today := time.Now().UTC().Format("2006-01-02")
 	tomorrow := time.Now().UTC().AddDate(0, 0, 1).Format("2006-01-02")
 	yesterday := time.Now().UTC().AddDate(0, 0, -1).Format("2006-01-02")
 
 	// An undated todo belongs to the unscheduled tab; the PRG redirect still
-	// carries the tab the form was submitted from (the plan's rule).
+	// carries the tab the form was submitted from (the plan's rule). Today,
+	// the default view, redirects to plain /todos — the same URL the brand
+	// and the Today tab link to.
 	res = postForm(t, user, ts.URL+"/todos?view=today", url.Values{
 		"csrf_token": {csrf("/todos")},
 		"title":      {"Buy milk"},
 	})
-	if res.StatusCode != http.StatusSeeOther || res.Header.Get("Location") != "/todos?view=today#todo-1" {
+	if res.StatusCode != http.StatusSeeOther || res.Header.Get("Location") != "/todos#todo-1" {
 		t.Fatalf("POST /todos: status %d location %q", res.StatusCode, res.Header.Get("Location"))
 	}
 	if !strings.Contains(body("/todos?view=unscheduled"), "Buy milk") {
@@ -143,7 +167,7 @@ func TestTodoWebFlow(t *testing.T) {
 	res = postForm(t, user, ts.URL+"/todos/2/toggle?view=today", url.Values{
 		"csrf_token": {csrf("/todos")},
 	})
-	if res.StatusCode != http.StatusSeeOther || res.Header.Get("Location") != "/todos?view=today#todo-2" {
+	if res.StatusCode != http.StatusSeeOther || res.Header.Get("Location") != "/todos#todo-2" {
 		t.Fatalf("POST toggle: status %d location %q", res.StatusCode, res.Header.Get("Location"))
 	}
 	completed := body("/todos?view=completed")

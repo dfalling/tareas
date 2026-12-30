@@ -39,6 +39,7 @@ func (a *App) renderTokens(w http.ResponseWriter, r *http.Request, status int, e
 
 	data := a.viewData(r)
 	data.Title = a.t("tokens_title")
+	data.Nav = a.sectionNav("nav_tokens", "/settings/tokens")
 	data.Tokens = page
 	if errKey != "" {
 		data.Error = a.t(errKey)

@@ -129,6 +129,7 @@ type viewData struct {
 	Authenticated bool
 	Flash         string
 	Error         string
+	Nav           []tabLink // header navigation: tabs or the current section
 
 	List     *listPage
 	Edit     *editPage
@@ -187,11 +188,10 @@ type createForm struct {
 	DueDate string
 }
 
-// listPage is the payload of the tabbed todo page: navigation, the active
-// section, and the inline create form.
+// listPage is the payload of the tabbed todo page: the active section and
+// the inline create form. Tab navigation lives in viewData.Nav (header).
 type listPage struct {
 	View     todos.View
-	Tabs     []tabLink
 	Heading  string
 	Active   itemListView   // today, unscheduled, and completed tabs
 	Upcoming []dayGroupView // upcoming tab: one group per day

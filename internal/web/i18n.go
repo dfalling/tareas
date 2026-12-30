@@ -71,7 +71,6 @@ var messages = map[string]catalog{
 		"tokens_created":      "Created {{.Date}}",
 		"tokens_last_used":    "Last used {{.Date}}",
 		"tokens_never_used":   "Never used",
-		"tokens_back":         "Back to settings",
 		"flash_token_created": "Token created — copy it now, it will not be shown again: {{.Token}}",
 		"flash_token_revoked": "Token revoked.",
 
@@ -164,7 +163,6 @@ var messages = map[string]catalog{
 		"tokens_created":      "Creado el {{.Date}}",
 		"tokens_last_used":    "Último uso {{.Date}}",
 		"tokens_never_used":   "Sin uso",
-		"tokens_back":         "Volver a ajustes",
 		"flash_token_created": "Token creado: cópialo ahora, no se volverá a mostrar: {{.Token}}",
 		"flash_token_revoked": "Token revocado.",
 

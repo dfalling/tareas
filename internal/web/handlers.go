@@ -181,6 +181,7 @@ func (a *App) renderList(w http.ResponseWriter, r *http.Request, view todos.View
 
 	data := a.viewData(r)
 	data.Title = a.t("tab_" + string(view))
+	data.Nav = a.tabsNav(view)
 	page := a.buildListPage(view, todos.SliceIntoTabs(all, today), today, data.CSRF)
 	if create != nil {
 		page.Create = *create
@@ -192,10 +193,10 @@ func (a *App) renderList(w http.ResponseWriter, r *http.Request, view todos.View
 	a.render(w, status, "todos.html", data)
 }
 
-// buildListPage turns the sliced todos into the page payload: navigation,
-// heading, and the active section with prebuilt display labels.
+// buildListPage turns the sliced todos into the page payload: heading and
+// the active section with prebuilt display labels.
 func (a *App) buildListPage(view todos.View, tabs todos.Tabs, today time.Time, csrf string) *listPage {
-	page := &listPage{View: view, Tabs: a.tabsNav(view)}
+	page := &listPage{View: view}
 	page.Create.DueDate = createDueDefault(view, today)
 
 	switch view {
@@ -235,18 +236,25 @@ func createDueDefault(view todos.View, today time.Time) string {
 	}
 }
 
-// tabsNav builds the four tab links with the active one marked.
+// tabsNav builds the four tab links for the app header, with the active one
+// marked.
 func (a *App) tabsNav(view todos.View) []tabLink {
 	views := []todos.View{todos.ViewToday, todos.ViewUpcoming, todos.ViewUnscheduled, todos.ViewCompleted}
 	out := make([]tabLink, 0, len(views))
 	for _, v := range views {
 		out = append(out, tabLink{
 			Label:  a.t("tab_" + string(v)),
-			URL:    "/todos?view=" + string(v),
+			URL:    listURL(v),
 			Active: v == view,
 		})
 	}
 	return out
+}
+
+// sectionNav is the header breadcrumb for a settings sub-page: the section's
+// link, marked as the current page ("Tareas › Settings").
+func (a *App) sectionNav(labelKey, url string) []tabLink {
+	return []tabLink{{Label: a.t(labelKey), URL: url, Active: true}}
 }
 
 // items converts stored todos into display rows. Display labels are built
@@ -318,10 +326,20 @@ func (a *App) dayLabel(day, today time.Time) string {
 	return a.t(weekdayKeys[int(day.Weekday())]) + " " + day.Format(dateFormat(a.locale))
 }
 
+// listURL is a tab's canonical URL. The default (today) view is plain
+// /todos so the Tareas brand and the Today tab share one URL; the other
+// tabs carry their view in the query.
+func listURL(view todos.View) string {
+	if view == todos.ViewToday {
+		return "/todos"
+	}
+	return "/todos?view=" + string(view)
+}
+
 // redirectURL is the PRG target for create/toggle/edit: back to the tab the
 // action came from, anchored at the affected todo.
 func redirectURL(view todos.View, id int64) string {
-	return "/todos?view=" + string(view) + "#todo-" + strconv.FormatInt(id, 10)
+	return listURL(view) + "#todo-" + strconv.FormatInt(id, 10)
 }
 
 // todoCreate handles the inline create form on the tab page.
@@ -473,6 +491,7 @@ func (a *App) todoEditSubmit(w http.ResponseWriter, r *http.Request) {
 func (a *App) renderEdit(w http.ResponseWriter, r *http.Request, page editPage, status int, errKey string) {
 	data := a.viewData(r)
 	data.Title = a.t("edit_title")
+	data.Nav = a.tabsNav(page.View)
 	data.Edit = &page
 	if errKey != "" {
 		data.Error = a.t(errKey)
@@ -498,6 +517,7 @@ func (a *App) todoDeleteConfirm(w http.ResponseWriter, r *http.Request) {
 	}
 	data := a.viewData(r)
 	data.Title = a.t("delete_title")
+	data.Nav = a.tabsNav(todos.ParseView(r.URL.Query().Get("view")))
 	data.Delete = &deletePage{
 		ID:       todo.ID,
 		Question: a.tf("delete_question", map[string]string{"Title": todo.Title}),
@@ -524,7 +544,7 @@ func (a *App) todoDelete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	view := todos.ParseView(r.URL.Query().Get("view"))
-	http.Redirect(w, r, "/todos?view="+string(view), http.StatusSeeOther)
+	http.Redirect(w, r, listURL(view), http.StatusSeeOther)
 }
 
 // notesValue renders nullable notes as textarea content.
