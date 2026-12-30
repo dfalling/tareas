@@ -44,6 +44,7 @@ func (a *App) settingsSubmit(w http.ResponseWriter, r *http.Request) {
 func (a *App) renderSettings(w http.ResponseWriter, r *http.Request, status int, errKey, daysValue string) {
 	data := a.viewData(r)
 	data.Title = a.t("settings_title")
+	data.Nav = a.sectionNav("nav_settings", "/settings")
 	data.Settings = &settingsPage{AutoDeleteDays: daysValue}
 	if errKey != "" {
 		data.Error = a.t(errKey)
