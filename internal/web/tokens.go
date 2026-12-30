@@ -29,6 +29,7 @@ func (a *App) renderTokens(w http.ResponseWriter, r *http.Request, status int, e
 			Prefix:     tok.Prefix,
 			Name:       tok.Name,
 			Created:    a.tf("tokens_created", map[string]string{"Date": a.instantDate(tok.CreatedAt)}),
+			LastUsed:   a.lastUsedLabel(tok.LastUsedAt),
 			RevokeAria: a.tf("tokens_revoke_aria", map[string]string{"Name": tok.Name}),
 		})
 	}
@@ -89,4 +90,13 @@ func (a *App) tokensRevoke(w http.ResponseWriter, r *http.Request) {
 // midnight is a different calendar day in halves of the world.
 func (a *App) instantDate(t time.Time) string {
 	return t.In(a.loc).Format(dateFormat(a.locale))
+}
+
+// lastUsedLabel is the token row's last-use marker: "never used" until the
+// first API call, then the localized date of the most recent use.
+func (a *App) lastUsedLabel(lastUsed *time.Time) string {
+	if lastUsed == nil {
+		return a.t("tokens_never_used")
+	}
+	return a.tf("tokens_last_used", map[string]string{"Date": a.instantDate(*lastUsed)})
 }

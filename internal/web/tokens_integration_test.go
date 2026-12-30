@@ -51,10 +51,7 @@ func TestTokensSettings(t *testing.T) {
 
 	// Mount both front-ends exactly like main.go does, so the test hits the
 	// real routing boundary.
-	webApp := New(pool, NewSessionManager(pool, false), "en", time.UTC)
-	// nosurf defaults to assuming TLS (Secure CSRF cookie), which a
-	// plain-http httptest server cannot carry; disable for the test.
-	webApp.csrf.SetIsTLSFunc(func(*http.Request) bool { return false })
+	webApp := New(pool, NewSessionManager(pool, false), "en", time.UTC, false)
 	apiApp := api.New(pool, time.UTC, ratelimit.New(1000, time.Minute))
 	root := http.NewServeMux()
 	root.Handle("/api/v1/", apiApp.Routes())
@@ -119,6 +116,9 @@ func TestTokensSettings(t *testing.T) {
 	if !strings.Contains(flash, "it will not be shown again") {
 		t.Errorf("flash does not carry the one-time warning:\n%s", flash)
 	}
+	if !strings.Contains(flash, "Never used") {
+		t.Errorf("fresh token not marked as never used:\n%s", flash)
+	}
 
 	// The next render no longer shows the token.
 	page = readBody(t, mustGet(t, owner, ts.URL+"/settings/tokens"))
@@ -143,6 +143,16 @@ func TestTokensSettings(t *testing.T) {
 		t.Fatalf("GET /api/v1/todos with page token: status %d, want 200", res.StatusCode)
 	}
 	_ = res.Body.Close()
+
+	// The use is recorded: the token now shows a last-used date instead of
+	// the never-used marker.
+	page = readBody(t, mustGet(t, owner, ts.URL+"/settings/tokens"))
+	if strings.Contains(page, "Never used") {
+		t.Errorf("token still marked never used after an API call:\n%s", page)
+	}
+	if !strings.Contains(page, "Last used") {
+		t.Errorf("token list missing last-used date:\n%s", page)
+	}
 
 	// An empty or over-long name re-renders with the validation error and
 	// the typed value preserved.
