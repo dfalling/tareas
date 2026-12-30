@@ -40,7 +40,8 @@ type App struct {
 
 // New wires up the HTML UI. loc is the app timezone (APP_TIMEZONE): "today",
 // due-date display, and the completed marker are all computed in it.
-func New(pool *pgxpool.Pool, session *scs.SessionManager, locale string, loc *time.Location) *App {
+// secureCookies should be true whenever users reach the app over HTTPS.
+func New(pool *pgxpool.Pool, session *scs.SessionManager, locale string, loc *time.Location, secureCookies bool) *App {
 	app := &App{
 		pool:      pool,
 		users:     users.NewStore(pool),
@@ -82,6 +83,10 @@ func New(pool *pgxpool.Pool, session *scs.SessionManager, locale string, loc *ti
 	// limitBody sits inside CSRF but outside the handlers: the CSRF check
 	// parses the form body, so the cap must already apply there.
 	app.csrf = nosurf.New(limitBody(mux))
+	// nosurf assumes TLS by default, so its same-origin check expects an
+	// https Origin and rejects every form POST on a plain-HTTP deployment.
+	// Follow the session cookie's Secure flag instead.
+	app.csrf.SetIsTLSFunc(func(*http.Request) bool { return secureCookies })
 	return app
 }
 
@@ -218,6 +223,7 @@ type tokenRow struct {
 	Prefix     string
 	Name       string
 	Created    string // localized "created <date>"
+	LastUsed   string // localized "last used <date>", or "never used"
 	RevokeAria string // localized "revoke <name>"
 }
 

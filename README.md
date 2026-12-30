@@ -39,7 +39,8 @@ token, 404 unknown id, 422 validation.
 
 ## Settings
 
-The *Settings* page in the top navigation holds per-account preferences:
+The ☰ menu in the top navigation holds the account pages: *Settings* and
+*API tokens*. Settings holds per-account preferences:
 
 - **Auto-delete completed todos** — completed todos are permanently deleted
   N days (1–3650) after completion; leave the field empty to keep them

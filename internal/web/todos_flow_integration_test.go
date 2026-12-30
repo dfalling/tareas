@@ -41,8 +41,7 @@ func TestTodoWebFlow(t *testing.T) {
 		t.Fatalf("truncate: %v", err)
 	}
 
-	app := New(pool, NewSessionManager(pool, false), "en", time.UTC)
-	app.csrf.SetIsTLSFunc(func(*http.Request) bool { return false })
+	app := New(pool, NewSessionManager(pool, false), "en", time.UTC, false)
 	ts := httptest.NewServer(app.Routes())
 	defer ts.Close()
 

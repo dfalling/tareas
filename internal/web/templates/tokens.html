@@ -11,6 +11,7 @@
         <code>{{.Prefix}}…</code>
         <span class="name">{{.Name}}</span>
         <span class="created">{{.Created}}</span>
+        <span class="used">{{.LastUsed}}</span>
         <form method="post" action="/settings/tokens/{{.ID}}/revoke" class="inline">
             <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
             <button type="submit" aria-label="{{.RevokeAria}}">{{$.T "tokens_revoke"}}</button>
@@ -28,4 +29,6 @@
            aria-label="{{.T "tokens_name_label"}}" placeholder="{{.T "tokens_name_hint"}}">
     <button type="submit">{{.T "tokens_create"}}</button>
 </form>
+
+<a href="/settings" class="button">{{.T "tokens_back"}}</a>
 {{end}}

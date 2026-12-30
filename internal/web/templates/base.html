@@ -11,18 +11,44 @@
     <nav>
         <a href="/" class="brand"><strong>Tareas</strong></a>
         {{if .Authenticated}}
-        <a href="/settings">{{.T "nav_settings"}}</a>
-        <a href="/settings/tokens">{{.T "nav_tokens"}}</a>
-        <form method="post" action="/logout" class="inline">
-            <input type="hidden" name="csrf_token" value="{{.CSRF}}">
-            <button type="submit">{{.T "nav_logout"}}</button>
-        </form>
+        <details class="menu">
+            <summary aria-label="{{.T "nav_menu"}}" title="{{.T "nav_menu"}}">☰</summary>
+            <div class="menu-items">
+                <a href="/settings">{{.T "nav_settings"}}</a>
+                <a href="/settings/tokens">{{.T "nav_tokens"}}</a>
+                <form method="post" action="/logout">
+                    <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+                    <button type="submit">{{.T "nav_logout"}}</button>
+                </form>
+            </div>
+        </details>
         {{end}}
     </nav>
     {{with .Flash}}<p class="flash">{{.}}</p>{{end}}
     <main>
         {{block "content" .}}{{end}}
     </main>
+    <script>
+    // Progressive enhancement for the <details> nav menu: close it on an
+    // outside click or Escape, like a native menu. Without this script the
+    // menu still works (the summary toggles it, items navigate away).
+    document.addEventListener('click', function (e) {
+        var open = document.querySelectorAll('details.menu[open]');
+        for (var i = 0; i < open.length; i++) {
+            if (!(e.target.closest && e.target.closest('details.menu'))) {
+                open[i].removeAttribute('open');
+            }
+        }
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            var open = document.querySelectorAll('details.menu[open]');
+            for (var i = 0; i < open.length; i++) {
+                open[i].removeAttribute('open');
+            }
+        }
+    });
+    </script>
 </body>
 </html>
 {{end}}

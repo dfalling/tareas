@@ -57,8 +57,9 @@ func run() error {
 		return fmt.Errorf("run migrations: %w", err)
 	}
 
-	session := web.NewSessionManager(pool, envOrBool("COOKIE_SECURE", true))
-	app := web.New(pool, session, envOr("APP_LOCALE", "en"), loc)
+	secureCookies := envOrBool("COOKIE_SECURE", true)
+	session := web.NewSessionManager(pool, secureCookies)
+	app := web.New(pool, session, envOr("APP_LOCALE", "en"), loc, secureCookies)
 
 	// The API must never see session cookies and the web UI must never see
 	// bearer tokens, so each front-end keeps its own mux: the API is mounted
