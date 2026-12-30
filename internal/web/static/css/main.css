@@ -53,9 +53,58 @@ nav {
     border-bottom: 1px solid var(--line);
 }
 
-nav .inline { margin-left: auto; }
-
 a.brand { color: inherit; text-decoration: none; cursor: pointer; }
+
+/* The nav menu: an HTML-only <details> dropdown (no JS required), pushed to
+   the right edge of the bar. The panel is positioned against the summary,
+   which is the details' only in-flow content. */
+details.menu { position: relative; margin-left: auto; }
+
+details.menu summary {
+    list-style: none; /* drop the default disclosure marker */
+    cursor: pointer;
+    user-select: none;
+    font: inherit;
+    line-height: 1;
+    padding: .4rem .8rem;
+    border: 1px solid var(--line);
+    border-radius: .375rem;
+    background: var(--surface);
+    color: var(--text);
+}
+
+details.menu summary::-webkit-details-marker { display: none; }
+
+details.menu .menu-items {
+    position: absolute;
+    right: 0;
+    top: calc(100% + .25rem);
+    z-index: 10;
+    min-width: 10rem;
+    display: grid;
+    padding: .25rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: .375rem;
+    box-shadow: 0 .25rem .75rem rgb(0 0 0 / .15);
+}
+
+details.menu .menu-items a,
+details.menu .menu-items button {
+    font: inherit;
+    text-align: left;
+    width: 100%;
+    padding: .4rem .6rem;
+    border: 0;
+    border-radius: .25rem;
+    background: none;
+    color: var(--text);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+details.menu .menu-items a:hover,
+details.menu .menu-items button:hover { background: var(--bg); }
 
 main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
 
@@ -156,6 +205,20 @@ li.todo.done button.checkbox::after { content: "✓"; color: var(--on-accent); f
 
 span.overdue { color: var(--danger); font-size: .875rem; white-space: nowrap; }
 span.done { color: var(--muted); font-size: .875rem; white-space: nowrap; }
+
+ul.tokens { list-style: none; margin: 0 0 1rem; padding: 0; }
+
+li.token {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .25rem .75rem;
+    padding: .5rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+li.token .name { flex: 1; }
+li.token .created, li.token .used { color: var(--muted); font-size: .875rem; white-space: nowrap; }
 
 p.error { color: var(--danger); }
 
